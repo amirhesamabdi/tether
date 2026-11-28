@@ -217,7 +217,7 @@ abstract class Screen : Activity() {
         isChecked = on; contentDescription = description
         val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
         // The platform track is drawn translucent: accent on, muted off, so both show on a card.
-        thumbTintList = ColorStateList(states, intArrayOf(col(R.color.accent), col(R.color.text)))
+        thumbTintList = ColorStateList(states, intArrayOf(col(R.color.accent), col(R.color.muted)))
         trackTintList = ColorStateList(states, intArrayOf(col(R.color.accent), col(R.color.muted)))
         setOnCheckedChangeListener { _, v -> onChange(v) }
     }
