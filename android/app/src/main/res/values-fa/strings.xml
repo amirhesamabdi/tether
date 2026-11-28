@@ -277,4 +277,8 @@
         <item quantity="one">دستگاه جفت‌شده</item>
         <item quantity="other">دستگاه جفت‌شده</item>
     </plurals>
+    <string name="ui_appearance">ظاهر</string>
+    <string name="ui_theme_auto">مثل گوشی</string>
+    <string name="ui_theme_dark">تیره</string>
+    <string name="ui_theme_light">روشن</string>
 </resources>

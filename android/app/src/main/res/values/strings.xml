@@ -277,4 +277,8 @@
         <item quantity="one">paired device</item>
         <item quantity="other">paired devices</item>
     </plurals>
+    <string name="ui_appearance">Appearance</string>
+    <string name="ui_theme_auto">Same as the phone</string>
+    <string name="ui_theme_dark">Dark</string>
+    <string name="ui_theme_light">Light</string>
 </resources>

@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dark first: these are the colors in both day and night mode. -->
+<!-- Light mode (day). The dark palette is in values-night; Settings › Appearance picks one or follows the phone.
+     The accent is a darker teal than at night so text in it stays readable on white. -->
 <resources>
-    <color name="accent">#2FD3BE</color>
-    <color name="background">#0B0F10</color>
-    <color name="surface">#161C1D</color>
-    <color name="text">#ECF2F1</color>
-    <color name="muted">#8E9A98</color>
-    <color name="ok">#4CD787</color>
-    <color name="warn">#F0B03F</color>
-    <color name="bad">#FF5F57</color>
+    <color name="accent">#0C8C7B</color>
+    <color name="background">#F3F6F5</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="text">#101718</color>
+    <color name="muted">#5C6967</color>
+    <color name="ok">#1E8E4E</color>
+    <color name="warn">#A86A12</color>
+    <color name="bad">#C62828</color>
     <color name="icon_bg">#0E1314</color>
-    <bool name="light_bars">false</bool>
+    <bool name="light_bars">true</bool>
 </resources>

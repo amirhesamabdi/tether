@@ -65,7 +65,14 @@ abstract class Screen : Activity() {
             insets
         }
         setContentView(root)
+        // Dark icons on the status and navigation bars in the light palette, light ones in the dark palette.
+        if (Build.VERSION.SDK_INT >= 30) window.insetsController?.let { c ->
+            val bars = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            c.setSystemBarsAppearance(if (Appearance.isNight(this)) 0 else bars, bars)
+        }
     }
+
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(Appearance.wrap(newBase))
 
     override fun onResume() {
         super.onResume()

@@ -24,6 +24,7 @@ class TetherApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        app.tether.ui.Appearance.apply(this)
         keys = Keys(this)
         sms = SmsRepo(this)
         contacts = ContactsRepo(this)

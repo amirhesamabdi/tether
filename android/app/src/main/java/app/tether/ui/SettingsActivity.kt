@@ -36,6 +36,18 @@ class SettingsActivity : Screen() {
         }
         row(up, null, Tone.NEUTRAL, getString(R.string.ui_daily_check),
             end = toggle(updater.daily, getString(R.string.ui_daily_check)) { on -> updater.daily = on })
+
+        val look = card()
+        header(look, getString(R.string.ui_appearance))
+        val mode = Appearance.get(this)
+        for ((choice, title) in listOf(Appearance.AUTO to R.string.ui_theme_auto, Appearance.DARK to R.string.ui_theme_dark,
+                Appearance.LIGHT to R.string.ui_theme_light)) {
+            val r = row(look, null, Tone.NEUTRAL, getString(title)) {
+                Appearance.set(this, choice)
+                if (Build.VERSION.SDK_INT < 31) recreate() else render()
+            }
+            r.addView(radio(choice == mode), 0, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8); gravity = Gravity.CENTER_VERTICAL })
+        }
         githubFooter()
     }
 
@@ -57,11 +69,7 @@ class SettingsActivity : Screen() {
                 // A tap sets it; on the one already chosen it also forgets what the redirect modes did here, so they are tried anew.
                 Thread { app.hub.audio.setMic(choice); app.hub.pushStatus() }.start()
             }
-            r.addView(RadioButton(this).apply {
-                isChecked = choice == mic; isClickable = false; isFocusable = false
-                buttonTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-                    intArrayOf(col(R.color.accent), col(R.color.muted)))
-            }, 0, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8); gravity = Gravity.CENTER_VERTICAL })
+            r.addView(radio(choice == mic), 0, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8); gravity = Gravity.CENTER_VERTICAL })
         }
 
         val h = app.hub.audio.helperStatus()
@@ -103,5 +111,12 @@ class SettingsActivity : Screen() {
                 else -> R.string.uplink_unverified
             }), 12f, if (u == "muted-locally-fixed") R.color.warn else R.color.muted).apply { setPadding(0, dp(4), 0, dp(4)) })
         }
+    }
+
+    /** Android's own radio button, in the accent; the row around it takes the tap. */
+    private fun radio(on: Boolean) = RadioButton(this).apply {
+        isChecked = on; isClickable = false; isFocusable = false
+        buttonTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+            intArrayOf(col(R.color.accent), col(R.color.muted)))
     }
 }
