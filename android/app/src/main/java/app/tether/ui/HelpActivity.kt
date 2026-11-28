@@ -58,9 +58,6 @@ class HelpActivity : Screen() {
 
         val tools = card()
         row(tools, R.drawable.ic_ui_list_alt, Tone.NEUTRAL, getString(R.string.link_log), getString(R.string.ui_link_log_sub), end = chevron()) { showLinkLog() }
-        row(tools, R.drawable.ic_ui_description, Tone.NEUTRAL, getString(R.string.report_title), getString(R.string.ui_report_sub), end = chevron()) {
-            ReportUi.send(this) { PhoneReport.build(app) }
-        }
 
         val project = card()
         header(project, getString(R.string.ui_project))
@@ -72,6 +69,8 @@ class HelpActivity : Screen() {
             textAlignment = View.TEXT_ALIGNMENT_CENTER; setPadding(0, dp(8), 0, dp(8))
         })
 
+        // The report is what an issue needs most: the screen's one filled button, with what it leaves out under it.
+        bottom.addView(muted(getString(R.string.ui_report_sub)).apply { textAlignment = View.TEXT_ALIGNMENT_CENTER; setPadding(0, dp(8), 0, 0) })
         primary(getString(R.string.report_title)) { ReportUi.send(this) { PhoneReport.build(app) } }
     }
 

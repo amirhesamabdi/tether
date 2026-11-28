@@ -209,8 +209,9 @@ abstract class Screen : Activity() {
     protected fun toggle(on: Boolean, description: String, onChange: (Boolean) -> Unit) = Switch(this).apply {
         isChecked = on; contentDescription = description
         val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-        thumbTintList = ColorStateList(states, intArrayOf(col(R.color.background), col(R.color.muted)))
-        trackTintList = ColorStateList(states, intArrayOf(col(R.color.accent), col(R.color.surface)))
+        // The platform track is drawn translucent: accent on, muted off, so both show on a card.
+        thumbTintList = ColorStateList(states, intArrayOf(col(R.color.accent), col(R.color.text)))
+        trackTintList = ColorStateList(states, intArrayOf(col(R.color.accent), col(R.color.muted)))
         setOnCheckedChangeListener { _, v -> onChange(v) }
     }
 
@@ -286,7 +287,9 @@ abstract class Screen : Activity() {
             "unavailable" -> out += Problem(R.drawable.ic_ui_mic_off, getString(R.string.ui_audio_unavailable_title), getString(R.string.audio_needs_android11))
             "blocked" -> out += Problem(R.drawable.ic_ui_mic_off, getString(R.string.ui_audio_blocked_title), getString(R.string.audio_blocked))
         }
-        if (h.optString("why") == "wifi") out += Problem(R.drawable.ic_ui_mic_off, getString(R.string.ui_no_audio_title),
+        // Before call audio is set up, the setup step says what to do; the warning is for a set-up phone that lost it.
+        val audioSetUp = wirelessDebuggingDone() || tcpDebuggingOn()
+        if (audioSetUp && h.optString("why") == "wifi") out += Problem(R.drawable.ic_ui_mic_off, getString(R.string.ui_no_audio_title),
             getString(R.string.ui_no_audio_wifi), getString(R.string.ui_use_tcp)) { enableTcpAdb() }
         if (h.optBoolean("needsWifi")) out += Problem(R.drawable.ic_ui_wifi, getString(R.string.ui_audio_needs_wifi_title),
             getString(R.string.ui_audio_needs_wifi), getString(R.string.action_usb_debugging)) { turnOnUsbDebugging() }

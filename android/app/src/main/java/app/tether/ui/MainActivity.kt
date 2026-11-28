@@ -179,7 +179,7 @@ class MainActivity : Screen() {
         // Two numbers worth a glance: the paired devices and whether call audio works.
         val tiles = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val count = app.keys.centrals().size
-        tiles.addView(tile(count.toString(), resources.getQuantityString(R.plurals.ui_paired_devices, count), null) {
+        tiles.addView(tile(java.text.NumberFormat.getIntegerInstance().format(count), resources.getQuantityString(R.plurals.ui_paired_devices, count), null) {
             startActivity(Intent(this, PairActivity::class.java))
         }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6) })
         val audio = when {
