@@ -87,6 +87,11 @@
             android:showWhenLocked="true"
             android:turnScreenOn="true" />
 
+        <!-- The screens below Home: pairing, settings, help and diagnostics. -->
+        <activity android:name=".ui.PairActivity" android:exported="false" />
+        <activity android:name=".ui.SettingsActivity" android:exported="false" />
+        <activity android:name=".ui.HelpActivity" android:exported="false" />
+
         <service
             android:name=".link.LinkService"
             android:exported="false"
