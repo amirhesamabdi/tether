@@ -72,7 +72,7 @@ abstract class Screen : Activity() {
         }
     }
 
-    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(Appearance.wrap(newBase))
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(Language.wrap(Appearance.wrap(newBase)))
 
     override fun onResume() {
         super.onResume()

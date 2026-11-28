@@ -281,4 +281,5 @@
     <string name="ui_theme_auto">مثل گوشی</string>
     <string name="ui_theme_dark">تیره</string>
     <string name="ui_theme_light">روشن</string>
+    <string name="ui_language">زبان</string>
 </resources>
