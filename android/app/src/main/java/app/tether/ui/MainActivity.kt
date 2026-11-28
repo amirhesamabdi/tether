@@ -96,7 +96,8 @@ class MainActivity : Screen() {
     }
 
     private fun setup(steps: List<Step>, next: Int) {
-        topBar(getString(R.string.app_name), false)
+        // Settings from the first step: language and appearance before anything else.
+        topBar(getString(R.string.app_name), false, R.drawable.ic_ui_settings to { startActivity(Intent(this, SettingsActivity::class.java)) })
         content.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             steps.forEachIndexed { i, s ->
