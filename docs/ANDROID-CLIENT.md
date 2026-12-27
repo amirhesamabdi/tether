@@ -9,9 +9,11 @@ and call history. The SIM phone stays in a bag; you use the other phone.
 | Application id | `app.tether.client` (name "Tether Client"); installs next to `app.tether.android` without touching it |
 | Android | 10 (API 29) or later: Bluetooth LE central with L2CAP channels (`createInsecureL2capChannel`); GATT pipe as fallback |
 | Client kind | `"android"` in `sync` (protocol §5, §5.1) |
-| Languages | English and Persian |
+| Languages | English and Persian; Turkish best effort. On Android 13+ chosen per app in Settings › Apps › Tether Client › Language (`res/xml/locales_config.xml`) |
 
 ## What it does
+
+Open **Link › Network › How to share the VPN** for hotspot PAC settings and Bluetooth Internet access. Bluetooth requires an app with proxy settings.
 
 - **Pairing**: scans the QR code the SIM phone shows (Tether › Pair) with the camera (ZXing), or takes the code
   pasted by hand (`tether1:…`; the QR code holds `tether://pair?c=…` since 1.2, both are read). Same handshake, keys and token as the iPhone (protocol §3).
@@ -64,11 +66,12 @@ and call history. The SIM phone stays in a bag; you use the other phone.
 - **Decline with a text** (#71): **Message** on the ringing call screen and in the call notification (three ready
   replies as choices, or one written), and **Reply** on the missed-call notification. The call is declined first
   (`call.reject`), then the text goes out with `sms.send` on the SIM the call came in on, through the outbox while out
-  of reach (`model/QuickReplies.kt`, `ui/QuickReplyUi.kt`); a draft to the caller stays. If the call
-  no longer rings when the reply is sent (answered or over meanwhile), it is left alone and no text goes out. The replies are edited in Link › Calls › Ready replies
-  and kept on this phone. Calls in the Phone app: its own quick responses come back as `onReject(String)`
+  of reach (`model/QuickReplies.kt`, `ui/QuickReplyUi.kt`); a draft to the caller stays. If the call no longer rings when the reply
+  is sent (answered or over meanwhile), it is left alone and no text goes out. The replies are edited in Link › Calls ›
+  Ready replies and kept on this phone. Calls in the Phone app: its own quick responses come back as `onReject(String)`
   (`CAPABILITY_CAN_SEND_RESPONSE_VIA_CONNECTION`) and are sent the same way.
-- **Keypad** with DTMF during calls; **Recents** grouped by day (day cards, a count for calls in a row from one number,
+- **Keypad** with contact suggestions as you type (by number, or by name spelled on the keys in Latin or Persian
+  letters; `model/KeypadMatch.kt`, the same rules as the iPhone) and DTMF during calls; **Recents** grouped by day (day cards, a count for calls in a row from one number,
   a date bubble while scrolling; `model/RecentsLayout.kt`), with search, delete (one, picked calls or a whole day), clear and a missed-call badge; **Contacts** with
   Favourites (search, add, edit, star, block); **Messages** (a list with unread counts and dividers, and selecting several to mark read, mute, block or delete; conversations under a heading per day, pinned while
   scrolling, each line in its own direction, texts selected to copy, star or delete together (or part of one copied), a Starred messages screen (`ui/StarredActivity.kt`, `model/Starred.kt`), the time beside each text, an "Unread messages" line where it opens; `model/ThreadLayout.kt`; send from either SIM, outbox while out of

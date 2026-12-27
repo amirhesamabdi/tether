@@ -367,3 +367,7 @@
 "Can't talk right now. I'll call you back soon." = "Şu an konuşamıyorum, birazdan seni ararım.";
 "I'm driving. I'll call you later." = "Araba kullanıyorum, sonra ararım.";
 "Please text me." = "Lütfen mesaj at.";
+"%lld more contacts" = "%lld kişi daha";
+
+"Low battery alert" = "Düşük pil uyarısı";
+"%@ battery at %d%%" = "%@ pil düzeyi %d%%";

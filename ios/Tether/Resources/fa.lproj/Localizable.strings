@@ -398,3 +398,7 @@
 "Can't talk right now. I'll call you back soon." = "الان نمی‌تونم صحبت کنم، زود بهت زنگ می‌زنم.";
 "I'm driving. I'll call you later." = "دارم رانندگی می‌کنم، بعداً زنگ می‌زنم.";
 "Please text me." = "لطفاً پیام بده.";
+"%lld more contacts" = "%lld مخاطب دیگر";
+
+"Low battery alert" = "هشدار باتری کم";
+"%@ battery at %d%%" = "باتری %@ به %d%% رسید";
