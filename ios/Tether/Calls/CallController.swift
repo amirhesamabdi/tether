@@ -684,6 +684,17 @@ final class CallController: NSObject {
     func setSpeaker(_ on: Bool) { selectRoute(on ? RouteOption.speakerID : RouteOption.iPhoneID) }
 
     func cid(for uuid: UUID) -> String? { cids[uuid] }
+
+    /// Whether this incoming call still rings: not ended, not answered on the Android phone, and not answered here
+    /// either (the Android phone goes on reporting it ringing until our answer arrives).
+    func isRinging(_ uuid: UUID) -> Bool {
+        #if DEBUG
+        // The demo call is on the call screen only.
+        if AppModel.demoLinked { return model.callScreen?.uuid == uuid && model.callScreen?.state == "ringing" }
+        #endif
+        guard let c = info[uuid] else { return false }
+        return c.isIncoming && c.state == "ringing" && !answeredHere.contains(uuid)
+    }
 }
 
 extension CallController: CXProviderDelegate {

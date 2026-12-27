@@ -350,6 +350,7 @@
     <!-- Decline a call with a text (#71) -->
     <string name="decline_with_text">Mesajla reddet</string>
     <string name="write_reply">Yaz…</string>
+    <string name="reply_too_late">Arama artık çalmıyor. Mesajınız gönderilmedi.</string>
     <string name="quick_replies">Hazır yanıtlar</string>
     <string name="quick_replies_help">Bir aramayı mesajla reddederken ve cevapsız arama bildirimlerinde sunulur. Yalnızca bu telefonda tutulur; boş bırakılan varsayılanına döner.</string>
     <string name="quick_reply_1">Şu an konuşamıyorum, birazdan seni ararım.</string>

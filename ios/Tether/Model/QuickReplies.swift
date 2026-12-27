@@ -55,14 +55,21 @@ enum QuickReplies {
 }
 
 extension AppModel {
-    /// Texts the caller of a call declined or missed here, on the SIM the call came in on (#71).
+    /// Texts the caller of a call declined or missed here, on the SIM the call came in on (#71). A draft to them stays.
     func textBack(to number: String, body: String, sub: Int?) {
-        sendSms(to: number, body: body, sub: QuickReplies.sim(callSub: sub) { self.preferredSim(for: number) })
+        sendSms(to: number, body: body, sub: QuickReplies.sim(callSub: sub) { self.preferredSim(for: number) },
+                keepDraft: true)
     }
 
     /// The ringing call on the call screen: declined (with no "Declined Call" notification: it is answered already),
-    /// then the text sent.
+    /// then the text sent. Only while this very call still rings: answered (here or on the Android phone) or over while
+    /// the reply was picked or written, it is left alone, nothing is sent, and a notice says so.
     func declineWithText(_ call: CallScreen, text: String) {
+        guard calls.isRinging(call.uuid) else {
+            LinkJournal.shared.add("call: no longer ringing, the text was not sent")
+            flash(String(localized: "The call is no longer ringing. Your message was not sent."))
+            return
+        }
         QuickReplies.declineWithText(text, decline: { self.calls.end(call.uuid, texted: true) }, send: { body in
             self.textBack(to: call.number, body: body, sub: call.sub)
             LinkJournal.shared.add("call: declined with a text")

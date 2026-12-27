@@ -355,6 +355,7 @@
     <!-- Decline a call with a text (#71) -->
     <string name="decline_with_text">Decline with a message</string>
     <string name="write_reply">Write…</string>
+    <string name="reply_too_late">The call is no longer ringing. Your message was not sent.</string>
     <string name="quick_replies">Ready replies</string>
     <string name="quick_replies_help">Offered when you decline a call with a message, and on missed-call notifications. Kept on this phone only; one left empty goes back to its default.</string>
     <string name="quick_reply_1">Can\'t talk right now. I\'ll call you back soon.</string>

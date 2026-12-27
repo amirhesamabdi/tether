@@ -64,7 +64,8 @@ and call history. The SIM phone stays in a bag; you use the other phone.
 - **Decline with a text** (#71): **Message** on the ringing call screen and in the call notification (three ready
   replies as choices, or one written), and **Reply** on the missed-call notification. The call is declined first
   (`call.reject`), then the text goes out with `sms.send` on the SIM the call came in on, through the outbox while out
-  of reach (`model/QuickReplies.kt`, `ui/QuickReplyUi.kt`). The replies are edited in Link › Calls › Ready replies
+  of reach (`model/QuickReplies.kt`, `ui/QuickReplyUi.kt`); a draft to the caller stays. If the call
+  no longer rings when the reply is sent (answered or over meanwhile), it is left alone and no text goes out. The replies are edited in Link › Calls › Ready replies
   and kept on this phone. Calls in the Phone app: its own quick responses come back as `onReject(String)`
   (`CAPABILITY_CAN_SEND_RESPONSE_VIA_CONNECTION`) and are sent the same way.
 - **Keypad** with DTMF during calls; **Recents** grouped by day (day cards, a count for calls in a row from one number,

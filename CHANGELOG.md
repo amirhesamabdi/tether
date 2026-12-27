@@ -12,7 +12,8 @@
   **Reply**; Tether's own call screen has **Message** while a call rings. On both, the missed-call notification also
   has the ready replies (iPhone) or **Reply** with them as choices (Tether Client). The replies are in English,
   Persian and Turkish, editable in **Link › Ready replies** (iPhone) and **Link › Calls › Ready replies** (Tether
-  Client), and kept on that device only. No protocol change: `call.reject`, then `sms.send`.
+  Client), and kept on that device only. A call answered or over while the reply is written is left alone and gets no
+  text, and a draft to the caller stays. No protocol change: `call.reject`, then `sms.send`.
 
 ## 1.3.8 — 2026-12-09
 

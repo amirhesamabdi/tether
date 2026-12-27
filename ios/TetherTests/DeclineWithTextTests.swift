@@ -85,6 +85,58 @@ final class DeclineWithTextTests: XCTestCase {
         XCTAssertTrue(declined.isEmpty, "declined with a text: no notification to answer it again")
     }
 
+    private func state(_ cid: String, _ state: String) -> (MessageHeader, Data) {
+        wireJSON(MsgType.callState, #"{"cid":"\#(cid)","num":"+10000000001","state":"\#(state)","dir":"in","hold":true,"sub":3}"#)
+    }
+
+    /// Answered or over while the reply was being written: the call is not hung up, and no text goes out.
+    func testALateReplyNeitherHangsUpNorTexts() throws {
+        linkUp(m)
+        // Answered on the Android phone.
+        feed(m, ring("c5", sub: 3))
+        var screen = try XCTUnwrap(m.callScreen)
+        feed(m, state("c5", "active"))
+        sent.clear()
+        m.declineWithText(screen, text: "In a lecture")
+        XCTAssertTrue(sent.of(MsgType.callEnd).isEmpty && sent.of(MsgType.callReject).isEmpty, "the answered call goes on")
+        XCTAssertTrue(sent.of(MsgType.smsSend).isEmpty)
+        XCTAssertEqual(m.callScreen?.uuid, screen.uuid)
+        feed(m, state("c5", "ended"))
+        // Answered here, while the Android phone still reports it ringing.
+        feed(m, ring("c6", sub: 3))
+        screen = try XCTUnwrap(m.callScreen)
+        m.calls.performAnswer(screen.uuid)
+        feed(m, ring("c6", sub: 3))
+        sent.clear()
+        m.declineWithText(screen, text: "In a lecture")
+        XCTAssertTrue(sent.all.isEmpty, "neither call.end, call.reject nor sms.send")
+        feed(m, state("c6", "ended"))
+        // Over, and the same caller rings again: the reply was for the first call.
+        feed(m, ring("c7", sub: 3))
+        screen = try XCTUnwrap(m.callScreen)
+        feed(m, state("c7", "ended"))
+        feed(m, ring("c8", sub: 3))
+        sent.clear()
+        m.declineWithText(screen, text: "In a lecture")
+        XCTAssertTrue(sent.all.isEmpty)
+        XCTAssertEqual(m.callScreen?.state, "ringing", "the new call keeps ringing")
+        XCTAssertTrue(declined.isEmpty)
+    }
+
+    /// The conversation's half-written text is not the reply's to clear; a text sent from the conversation clears it.
+    func testADraftToTheCallerStays() throws {
+        linkUp(m)
+        m.setDraft("Half a thought", for: "+10000000001")
+        feed(m, ring("c9", sub: 3))
+        m.declineWithText(try XCTUnwrap(m.callScreen), text: "In a lecture")
+        XCTAssertEqual(sent.of(MsgType.smsSend).count, 1)
+        XCTAssertEqual(m.draft(for: "+10000000001"), "Half a thought")
+        m.textBack(to: "+10000000001", body: "Please text me.", sub: 3)
+        XCTAssertEqual(m.draft(for: "+10000000001"), "Half a thought")
+        m.sendSms(to: "+10000000001", body: "Half a thought, done", sub: 3)
+        XCTAssertEqual(m.draft(for: "+10000000001"), "")
+    }
+
     /// Declined on CallKit's screen (its End action): the silent "Declined Call" notice, with the call's number and SIM.
     func testDeclinedOnCallKitPostsTheNotice() throws {
         feed(m, ring("c2", sub: 3))

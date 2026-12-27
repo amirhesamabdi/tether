@@ -493,7 +493,8 @@ final class AppModel {
         set { data.outbox = newValue.isEmpty ? nil : newValue }
     }
 
-    func sendSms(to: String, body: String, sub: Int?) {
+    /// [keepDraft]: the text was not written in the conversation, so what is being written there stays.
+    func sendSms(to: String, body: String, sub: Int?, keepDraft: Bool = false) {
         let text = body.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         guard text.utf8.count <= 12_000 else { lastError = String(localized: "Message too long"); return }
@@ -503,7 +504,7 @@ final class AppModel {
         let thread = thread(for: to) ?? -Int64(abs(PhoneNumber.matchKey(to).hashValue % 1_000_000))
         let placeholder = Sms(id: localId, thread: thread, addr: to, body: text, date: now, box: 4, read: true, sub: sub)
         data.sms.append(placeholder)
-        setDraft("", for: to)
+        if keepDraft { persist() } else { setDraft("", for: to) }
         if linkState.isConnected {
             let id = send(MsgType.smsSend, SmsSend(to: to, body: text, sub: sub), expectReply: true)
             pendingSms[id] = placeholder

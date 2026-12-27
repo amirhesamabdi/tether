@@ -21,6 +21,7 @@ import app.tether.client.ui.MainActivity
 import app.tether.client.ui.ThreadActivity
 import app.tether.client.ui.declineWithText
 import app.tether.client.ui.quickReplies
+import app.tether.client.ui.replyTooLate
 import app.tether.client.ui.textBack
 import app.tether.client.ui.textSim
 import app.tether.core.CallEntry
@@ -332,7 +333,7 @@ class NotificationActions : BroadcastReceiver() {
             Notifier.ACTION_DECLINE_TEXT -> {
                 val local = intent.getStringExtra(CallActivity.EXTRA_LOCAL) ?: return
                 val text = RemoteInput.getResultsFromIntent(intent)?.getCharSequence(Notifier.KEY_REPLY)?.toString() ?: return
-                app.calls.calls.firstOrNull { it.local == local }?.let { app.declineWithText(it, text) } ?: app.notifier.cancelIncoming(local)
+                app.calls.calls.firstOrNull { it.local == local }?.let { app.declineWithText(it, text) } ?: app.replyTooLate(local)
             }
             // A text to the caller of a missed call, on the SIM the call came in on.
             Notifier.ACTION_TEXT_BACK -> {

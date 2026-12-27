@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.Toast
 import app.tether.client.ClientApp
 import app.tether.client.R
 import app.tether.client.calls.LocalCall
@@ -31,25 +32,35 @@ internal var ClientApp.savedQuickReplies: List<String?>
 internal val ClientApp.quickReplies: List<String> get() = QuickReplies.resolve(savedQuickReplies, defaultReplies())
 
 /**
- * Declines [call] (if it is still ringing) and texts its caller [text], on the SIM the call came in on (#71). The text
- * goes like any other: a placeholder in the conversation, the outbox while the link is down.
+ * Declines [call] and texts its caller [text], on the SIM the call came in on (#71). The text goes like any other: a
+ * placeholder in the conversation, the outbox while the link is down; a draft to that number stays. Only while this very
+ * call still rings: answered (here or on the Android phone) or over while the reply was picked or written, it is left
+ * alone, nothing is sent, and a toast says so. Returns whether a text was sent.
  */
 internal fun ClientApp.declineWithText(call: LocalCall, text: String): Boolean {
+    if (!calls.isRinging(call.local)) { replyTooLate(call.local); return false }
     val sub = QuickReplies.sim(call.sub) { state.preferredSim(call.number, textSim) }
     return QuickReplies.declineWithText(text, decline = {
-        if (calls.calls.any { it.local == call.local }) telecom.connection(call.local)?.onReject() ?: calls.performEnd(call.local)
+        telecom.connection(call.local)?.onReject() ?: calls.performEnd(call.local)
         notifier.cancelIncoming(call.local)
     }, send = { body ->
-        state.sendSms(call.number, body, sub)
+        state.sendSms(call.number, body, sub, keepDraft = true)
         journal.add("call: declined with a text")
     })
 }
 
-/** Texts [number] one of the ready replies or a reply typed in the notification (missed calls), on [sub]. */
+/** A reply to a call that no longer rings: not sent, and the user is told. */
+internal fun ClientApp.replyTooLate(local: String) {
+    notifier.cancelIncoming(local)
+    journal.add("call: no longer ringing, the text was not sent")
+    Toast.makeText(this, R.string.reply_too_late, Toast.LENGTH_LONG).show()
+}
+
+/** Texts [number] one of the ready replies or a reply typed in the notification (missed calls), on [sub]; a draft to them stays. */
 internal fun ClientApp.textBack(number: String, text: String, sub: Int?) {
     val body = text.trim()
     if (body.isEmpty()) return
-    state.sendSms(number, body, QuickReplies.sim(sub) { state.preferredSim(number, textSim) })
+    state.sendSms(number, body, QuickReplies.sim(sub) { state.preferredSim(number, textSim) }, keepDraft = true)
 }
 
 /** The ringing call's "Message": a ready reply, or one written here; the call is declined and the text sent. */

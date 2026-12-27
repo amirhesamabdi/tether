@@ -25,7 +25,8 @@ what you do on the Android phone shows up on the iPhone, and the other way round
 - **Decline with a text**: a call declined on the iPhone's call screen leaves a silent **Declined Call**
   notification; its buttons send one of three ready replies, or **Reply** writes one. Tether's own call screen has
   **Message** while a call rings, and missed-call notifications have the same buttons. The text goes to the caller
-  on the SIM the call came in on. Edit the replies in **Link › Ready replies** (kept on this iPhone; an empty one is
+  on the SIM the call came in on; if the call was answered or ended while you wrote, it is not hung up and nothing is
+  sent. Edit the replies in **Link › Ready replies** (kept on this iPhone; an empty one is
   its default again). Tether Client: **Message** on the ringing call screen and in the call notification, **Reply**
   on missed calls, replies in **Link › Calls › Ready replies**.
 - **Call waiting**: a second call rings as usual; answering it holds the first.

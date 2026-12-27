@@ -26,6 +26,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowToast
 
 /**
  * Declining a call with a text (#71): from the call screen (a ready reply or one written), from the incoming call's
@@ -44,8 +45,27 @@ class DeclineWithTextTest {
         app.savedQuickReplies = emptyList()
     }
 
-    private fun ring() = ClientFixture.receive(T.CALL_STATE, JSONObject().put("cid", "c1").put("num", ADA).put("state", "ringing")
+    private fun ring() = call("ringing")
+    private fun call(state: String) = ClientFixture.receive(T.CALL_STATE, JSONObject().put("cid", "c1").put("num", ADA).put("state", state)
         .put("dir", "in").put("sub", 3))
+
+    /** Opens "Write…" for the ringing call, types a reply, lets [meanwhile] happen to the call, then taps Send. */
+    private fun writeWhile(meanwhile: () -> Unit) {
+        val a = ClientFixture.open(CallActivity::class.java).get()
+        tap(byDesc(a, s(R.string.decline_with_text)))
+        shadowOf(Screens.alert()!!).clickOnItem(3)
+        Screens.idle()
+        val w = Screens.alert()!!
+        Screens.all(w.window!!.decorView).filterIsInstance<android.widget.EditText>().single().setText("In a lecture")
+        meanwhile()
+        w.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        Screens.idle()
+    }
+
+    private fun nothingSent() {
+        assertTrue("no text goes out", app.state.outbox.isEmpty() && app.state.sms.none { it.id < 0 })
+        assertEquals("the user is told", s(R.string.reply_too_late), ShadowToast.getTextOfLatestToast())
+    }
 
     private fun outbox(text: String) = app.state.outbox.map { it.copy(placeholder = 0) }.also {
         assertEquals(listOf(OutboxItem(ADA, text, 3, 0)), it)
@@ -85,6 +105,62 @@ class DeclineWithTextTest {
         Screens.idle()
         assertTrue(app.calls.calls.isEmpty())
         outbox("In a lecture")
+    }
+
+    @Test fun aCallAnsweredWhileWritingIsNotHungUp() {
+        ring()
+        writeWhile { call("active") }
+        assertEquals("the answered call goes on", listOf("active"), app.calls.calls.map { it.state })
+        nothingSent()
+    }
+
+    /** Answered here, while the Android phone (its answer still on the way) goes on reporting the call ringing. */
+    @Test fun aCallAnsweredHereWhileWritingIsNotHungUp() {
+        ring()
+        writeWhile { app.calls.performAnswer(app.calls.calls.single().local); ring() }
+        assertEquals(1, app.calls.calls.size)
+        nothingSent()
+    }
+
+    @Test fun aCallOverWhileWritingGetsNoText() {
+        ring()
+        writeWhile { call("ended") }
+        assertTrue(app.calls.calls.isEmpty())
+        nothingSent()
+    }
+
+    /** The caller hung up and rings again: the reply was for the first call, the new one keeps ringing. */
+    @Test fun anotherCallIsNotDeclinedByALateReply() {
+        ring()
+        writeWhile {
+            call("ended")
+            ClientFixture.receive(T.CALL_STATE, JSONObject().put("cid", "c2").put("num", ADA).put("state", "ringing").put("dir", "in").put("sub", 3))
+        }
+        assertEquals(listOf("c2"), app.calls.calls.map { it.cid })
+        nothingSent()
+    }
+
+    @Test fun aLateReplyFromTheNotificationLeavesTheAnsweredCall() {
+        ring()
+        app.notifier.showIncomingCall(app.calls.calls.single().local)
+        val action = notifications.allNotifications.single { it.category == Notification.CATEGORY_CALL }.actions.single { it.title == s(R.string.message) }
+        call("active")
+        answer(action, "In a lecture")
+        assertEquals(listOf("active"), app.calls.calls.map { it.state })
+        nothingSent()
+    }
+
+    /** The conversation's half-written text is not the reply's to clear: declining, and answering a missed call. */
+    @Test fun aDraftToTheCallerStays() {
+        app.state.setDraft("Half a thought", ADA)
+        ring()
+        writeWhile {}
+        outbox("In a lecture")
+        assertEquals("Half a thought", app.state.draft(ADA))
+        app.notifier.showMissedCall(CallEntry(41, ADA, null, System.currentTimeMillis(), 0, 3, 3), "Ada Test", "Line B")
+        answer(notifications.getNotification(Notifier.TAG_MISSED, 41).actions[1], s(R.string.quick_reply_3))
+        assertEquals(2, app.state.outbox.size)
+        assertEquals("Half a thought", app.state.draft(ADA))
     }
 
     @Test fun anEditedReplyIsOffered() {
