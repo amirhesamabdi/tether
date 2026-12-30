@@ -2,13 +2,14 @@ import XCTest
 
 /// Messages: the list, opening a conversation, search, selection, the Unread filter, a bubble's menu, compose, send.
 /// Demo data: thread 1 Sara Ahmadi (messages 1–6), 2 Daniel Brooks, 3 Nima (alerts hidden), 4 Bank (blocked, a
-/// one-time code in message 15), 5 rich text, 6 an unknown number; 2, 3 and 4 have an unread message.
+/// one-time code in message 15), 5 rich text, 6 an unknown number; only 2 and 3 count as unread.
 final class MessagesUITests: TetherUITestCase {
 
     func testListShowsConversations() {
         launch()
         openMessages()
-        for t in [1, 2, 3, 4, 5, 6] { wait(conversation(t), "conversation \(t) missing from the list") }
+        for t in [1, 2, 3, 5, 6] { wait(conversation(t), "conversation \(t) missing from the list") }
+        XCTAssertFalse(conversation(4).exists, "blocked sender in the inbox")
         XCTAssertTrue(text("Sara Ahmadi").exists)
         XCTAssertTrue(text("Perfect, see you there").exists, "the last message is the row's preview")
     }
@@ -98,7 +99,7 @@ final class MessagesUITests: TetherUITestCase {
         tap(element("messages.edit"))
         tap(button("Select Messages"))
         tap(element("messages.selectAll"))
-        XCTAssertEqual(wait(element("messages.selectedCount")).label, "6 Selected")
+        XCTAssertEqual(wait(element("messages.selectedCount")).label, "5 Selected", "Select All must exclude the blocked conversation")
         XCTAssertTrue(button("Deselect All").exists)
         tap(button("Deselect All"))
         XCTAssertEqual(element("messages.selectedCount").label, "0 Selected")
@@ -114,7 +115,7 @@ final class MessagesUITests: TetherUITestCase {
         wait(app.navigationBars["Unread"], "the title does not say Unread")
         wait(conversation(2))
         XCTAssertTrue(conversation(3).exists)
-        XCTAssertTrue(conversation(4).exists)
+        XCTAssertFalse(conversation(4).exists, "blocked sender in Unread")
         XCTAssertFalse(conversation(1).exists, "a read conversation is shown under Unread")
         tap(element("messages.edit"))
         tap(button("All Messages"))
@@ -256,7 +257,12 @@ final class MessagesUITests: TetherUITestCase {
     func testOneTimeCodeCopyButton() {
         launch()
         openMessages()
-        tap(scrollTo(conversation(4)))   // below the unread row on smaller screens
+        tap(element("messages.edit"))
+        tap(button("Blocked messages"))
+        wait(app.navigationBars["Blocked messages"])
+        wait(conversation(4))
+        XCTAssertFalse(conversation(1).exists, "ordinary sender in Blocked messages")
+        tap(conversation(4))
         tap(button("Copy code 482913"))
         wait(text("Code 482913 copied"))
     }
